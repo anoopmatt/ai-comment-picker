@@ -1,0 +1,405 @@
+:root {
+  color-scheme: light;
+  --bg: #f5f6fb;
+  --card: #ffffff;
+  --primary: #6043ff;
+  --primary-dark: #472ed6;
+  --text: #1b1b28;
+  --muted: #6b6b7b;
+  --border: #e1e2f0;
+  --accent: #f39c12;
+  --success: #1abc9c;
+  font-family: "Manrope", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.app {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 32px 20px 80px;
+}
+
+.hero {
+  display: grid;
+  gap: 24px;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  align-items: center;
+  margin-bottom: 32px;
+}
+
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--primary);
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+h1 {
+  font-size: clamp(2rem, 3vw, 3rem);
+  margin: 0 0 12px;
+}
+
+.lead {
+  color: var(--muted);
+  font-size: 1.05rem;
+}
+
+.hero-card {
+  background: var(--card);
+  border-radius: 18px;
+  padding: 24px;
+  box-shadow: 0 10px 30px rgba(32, 33, 72, 0.08);
+}
+
+.steps {
+  display: grid;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.step {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px;
+  align-items: center;
+  padding: 12px;
+  border-radius: 12px;
+  background: #f7f6ff;
+  border: 1px solid transparent;
+}
+
+.step span {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #ecebff;
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.step strong {
+  display: block;
+}
+
+.step p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.step.active {
+  border-color: #dad7ff;
+  background: #f3f1ff;
+}
+
+.panel {
+  background: var(--card);
+  border-radius: 18px;
+  padding: 24px;
+  margin-bottom: 24px;
+  box-shadow: 0 10px 30px rgba(32, 33, 72, 0.06);
+}
+
+.panel-header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.panel-header p {
+  color: var(--muted);
+  margin: 0;
+}
+
+.config-grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-weight: 600;
+}
+
+label.toggle {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: #fbfbff;
+}
+
+label.toggle span {
+  font-weight: 600;
+  color: var(--text);
+}
+
+label.toggle input {
+  width: 18px;
+  height: 18px;
+}
+
+label.full {
+  grid-column: 1 / -1;
+}
+
+input,
+textarea {
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  padding: 12px;
+  font-size: 0.95rem;
+  font-family: inherit;
+}
+
+textarea {
+  resize: vertical;
+}
+
+.actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+  flex-wrap: wrap;
+}
+
+button {
+  border: none;
+  border-radius: 999px;
+  padding: 12px 20px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+button.primary {
+  background: var(--primary);
+  color: white;
+}
+
+button.primary:hover {
+  background: var(--primary-dark);
+}
+
+button.secondary {
+  background: #ecebff;
+  color: var(--primary);
+}
+
+button.secondary:hover {
+  background: #dad7ff;
+}
+
+.status {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.raffle {
+  display: grid;
+  gap: 20px;
+}
+
+.raffle-status {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: #f7f5ff;
+  border-radius: 16px;
+  padding: 16px;
+}
+
+.status-title {
+  font-weight: 600;
+  margin: 0 0 6px;
+}
+
+.spinner {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 3px solid #d8d4ff;
+  border-top: 3px solid var(--primary);
+  animation: spin 1s linear infinite;
+  opacity: 0.4;
+}
+
+.spinner.active {
+  opacity: 1;
+}
+
+.comment-stream {
+  min-height: 140px;
+  background: #f8f9ff;
+  border-radius: 16px;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  color: var(--muted);
+  text-align: center;
+}
+
+.progress {
+  height: 10px;
+  background: #ecebff;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary), #8a73ff);
+  width: 0%;
+  transition: width 0.2s ease;
+}
+
+.stats-grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+}
+
+.stat-label {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.stat-value {
+  margin: 4px 0 0;
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.comment-card {
+  background: white;
+  border-radius: 14px;
+  padding: 16px;
+  width: 100%;
+  box-shadow: 0 8px 20px rgba(32, 33, 72, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.comment-meta {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.audit-log {
+  background: #f9f9ff;
+  border-radius: 14px;
+  padding: 16px;
+}
+
+.audit-log h3 {
+  margin: 0 0 12px;
+}
+
+.audit-log ul {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--muted);
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+.audit-log li {
+  margin-bottom: 6px;
+}
+
+.winners {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+ol {
+  padding-left: 20px;
+  margin: 8px 0 0;
+  color: var(--text);
+}
+
+ol li {
+  margin-bottom: 6px;
+}
+
+.fairness-grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  align-items: start;
+}
+
+.fairness-grid p {
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.fairness-grid ul {
+  padding-left: 18px;
+  margin: 8px 0 0;
+  color: var(--muted);
+}
+
+.placeholder {
+  margin: 0;
+}
+
+footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.9rem;
+  margin-bottom: 40px;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 768px) {
+  .actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .raffle-status {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
