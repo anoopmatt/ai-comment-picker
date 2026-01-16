@@ -1,3 +1,5 @@
+// app.js
+
 const connectionStatus = document.getElementById("connectionStatus");
 const connectButton = document.getElementById("connectButton");
 const loadButton = document.getElementById("loadComments");
@@ -19,63 +21,22 @@ const auditLog = document.getElementById("auditLog");
 const stepConnect = document.getElementById("stepConnect");
 const stepLoad = document.getElementById("stepLoad");
 const stepPick = document.getElementById("stepPick");
-
-const sampleComments = [
-  {
-    user: "@lara.creates",
-    comment: "Obsessed! @friend1 @friend2",
-    tags: ["@friend1", "@friend2"],
-    follows: ["@brand1", "@partner"]
-  },
-  {
-    user: "@travelers.joy",
-    comment: "Count me in @buddy @pal @mate",
-    tags: ["@buddy", "@pal", "@mate"],
-    follows: ["@brand1"]
-  },
-  {
-    user: "@coffee.love",
-    comment: "Love this giveaway @friend1",
-    tags: ["@friend1"],
-    follows: ["@brand1", "@partner"]
-  },
-  {
-    user: "@designbysam",
-    comment: "Pick me! @a @b @c",
-    tags: ["@a", "@b", "@c"],
-    follows: ["@brand1", "@partner", "@brand2"]
-  },
-  {
-    user: "@flora.sun",
-    comment: "So pretty @friend1 @friend2",
-    tags: ["@friend1", "@friend2"],
-    follows: ["@brand2", "@partner"]
-  },
-  {
-    user: "@miles.alex",
-    comment: "Joining in @bud @pal",
-    tags: ["@bud", "@pal"],
-    follows: ["@brand1", "@brand2"]
-  },
-  {
-    user: "@the.artclub",
-    comment: "Here for it! @friend1 @friend2 @friend3",
-    tags: ["@friend1", "@friend2", "@friend3"],
-    follows: ["@brand1", "@brand2", "@partner"]
-  }
-];
+const excelUpload = document.getElementById("excelUpload");
 
 let connected = false;
 let loadedComments = [];
 let animationTimer = null;
 
+/** ---------------------------
+ * Helpers
+ * --------------------------*/
 const updateStats = (total, eligible, filtered) => {
-  commentCount.textContent = total.toString();
-  eligibleCount.textContent = eligible.toString();
-  filteredCount.textContent = filtered.toString();
-  commentCountInline.textContent = total.toString();
-  eligibleCountInline.textContent = eligible.toString();
-  filteredCountInline.textContent = filtered.toString();
+  commentCount.textContent = String(total);
+  eligibleCount.textContent = String(eligible);
+  filteredCount.textContent = String(filtered);
+  commentCountInline.textContent = String(total);
+  eligibleCountInline.textContent = String(eligible);
+  filteredCountInline.textContent = String(filtered);
 };
 
 const setRuleList = (rules) => {
@@ -108,11 +69,11 @@ const renderCommentCard = (comment) => {
   const card = document.createElement("div");
   card.className = "comment-card";
   card.innerHTML = `
-    <strong>${comment.user}</strong>
-    <span>${comment.comment}</span>
+    <strong>${escapeHtml(comment.user)}</strong>
+    <span>${escapeHtml(comment.comment)}</span>
     <div class="comment-meta">
       <span>${comment.tags.length} tag(s)</span>
-      <span>${comment.follows.join(", ")}</span>
+      <span>${comment.follows.length ? escapeHtml(comment.follows.join(", ")) : "No follow data"}</span>
     </div>
   `;
   commentStream.appendChild(card);
@@ -133,45 +94,164 @@ const setButtonState = () => {
   pickButton.disabled = loadedComments.length === 0;
 };
 
+function escapeHtml(str) {
+  return String(str ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
+}
+
+/** ---------------------------
+ * Excel Parsing
+ * Expected columns (case-insensitive):
+ *   user, comment, tags, follows
+ * tags/follows may be comma-separated strings.
+ * If tags missing, we auto-detect @mentions in the comment.
+ * --------------------------*/
+const normalizeHandle = (s) => {
+  if (!s) return "";
+  const t = String(s).trim();
+  if (!t) return "";
+  return t.startsWith("@") ? t : `@${t}`;
+};
+
+const parseCsvList = (value) => {
+  if (!value) return [];
+  return String(value)
+    .split(",")
+    .map((x) => x.trim())
+    .filter(Boolean)
+    .map(normalizeHandle);
+};
+
+const extractMentionsFromText = (text) => {
+  const matches = String(text || "").match(/@[\w.]+/g);
+  return (matches || []).map((m) => m.trim());
+};
+
+const pickField = (row, candidates) => {
+  // Supports different header casing
+  for (const key of Object.keys(row)) {
+    const lk = key.toLowerCase().trim();
+    if (candidates.includes(lk)) return row[key];
+  }
+  return "";
+};
+
+const rowToComment = (row) => {
+  const user = normalizeHandle(
+    pickField(row, ["user", "username", "handle"])
+  );
+  const comment = String(pickField(row, ["comment", "text", "message"])).trim();
+
+  // tags may be explicit column, otherwise extracted from comment
+  const tagsRaw = pickField(row, ["tags", "tag", "mentions"]);
+  const followsRaw = pickField(row, ["follows", "follow", "following"]);
+
+  const tags = tagsRaw
+    ? parseCsvList(tagsRaw)
+    : extractMentionsFromText(comment);
+
+  const follows = followsRaw ? parseCsvList(followsRaw) : [];
+
+  // Ignore empty rows
+  if (!user || !comment) return null;
+
+  return { user, comment, tags, follows };
+};
+
+const loadCommentsFromExcelFile = async (file) => {
+  if (!window.XLSX) {
+    throw new Error("XLSX library not found. Ensure xlsx.full.min.js is loaded.");
+  }
+
+  const buf = await file.arrayBuffer();
+  const workbook = XLSX.read(buf, { type: "array" });
+
+  const firstSheetName = workbook.SheetNames[0];
+  if (!firstSheetName) throw new Error("No sheets found in the Excel file.");
+
+  const sheet = workbook.Sheets[firstSheetName];
+  const rows = XLSX.utils.sheet_to_json(sheet, { defval: "" });
+
+  const parsed = rows.map(rowToComment).filter(Boolean);
+
+  // De-dup exact duplicates (same user + comment)
+  const unique = Array.from(
+    new Map(parsed.map((c) => [`${c.user}||${c.comment}`, c])).values()
+  );
+
+  return unique;
+};
+
+/** ---------------------------
+ * Events
+ * --------------------------*/
 connectButton.addEventListener("click", () => {
   connected = true;
-  connectionStatus.textContent = "Connected as @giveaway.host";
+  connectionStatus.textContent = "Connected as @drishya_raj";
   connectionStatus.style.color = "var(--success)";
-  setStatus("Ready to load comments", false);
+  setStatus("Ready to load comments (upload Excel)", false);
   setSteps("load");
   setButtonState();
 });
 
-loadButton.addEventListener("click", () => {
+excelUpload.addEventListener("change", async (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+
   if (!connected) {
-    setStatus("Connect Instagram to load comments", false);
+    setStatus("Connect Instagram first, then upload Excel.", false);
+    excelUpload.value = "";
     return;
   }
 
-  setStatus("Loading comments from Instagram...", true);
+  setStatus("Reading Excel file...", true);
   clearResults();
   resetAudit();
   progressBar.style.width = "0%";
   setSteps("load");
 
-  setTimeout(() => {
-    loadedComments = [...sampleComments];
+  try {
+    loadedComments = await loadCommentsFromExcelFile(file);
+
     updateStats(loadedComments.length, 0, 0);
-    commentStream.innerHTML = "<p class=\"placeholder\">Comments loaded. Ready to pick winners.</p>";
-    setStatus("Comments loaded", false);
+    commentStream.innerHTML = `<p class="placeholder">Loaded ${loadedComments.length} comments from Excel. Ready to pick winners.</p>`;
+    setStatus("Comments loaded from Excel", false);
     setButtonState();
-    appendAudit(`Loaded ${loadedComments.length} comments from the post.`);
-  }, 900);
+
+    appendAudit(`Loaded ${loadedComments.length} comments from "${file.name}".`);
+    appendAudit(`Tip: Use columns user/comment/tags/follows. Tags/follows are comma-separated.`);
+  } catch (err) {
+    console.error(err);
+    loadedComments = [];
+    updateStats(0, 0, 0);
+    setStatus("Failed to read Excel. Check headers & file format.", false);
+    setButtonState();
+    appendAudit(`Excel parse failed: ${err.message || err}`);
+  }
+});
+
+// Make "Load comments" open the file picker
+loadButton.addEventListener("click", () => {
+  if (!connected) {
+    setStatus("Connect Instagram to load comments", false);
+    return;
+  }
+  excelUpload.click();
 });
 
 pickButton.addEventListener("click", () => {
   if (loadedComments.length === 0) {
-    setStatus("Load comments before selecting winners", false);
+    setStatus("Load comments (upload Excel) before selecting winners", false);
     return;
   }
 
   setSteps("pick");
   resetAudit();
+
   const winnerCount = Number.parseInt(
     document.getElementById("winnerCount").value,
     10
@@ -184,20 +264,24 @@ pickButton.addEventListener("click", () => {
     document.getElementById("tagCount").value,
     10
   );
+
+  // Follow accounts entered like: "@drishya_raj, @airex.worldwide"
   const followAccounts = document
     .getElementById("followAccounts")
     .value.split(",")
     .map((item) => item.trim())
-    .filter(Boolean);
+    .filter(Boolean)
+    .map(normalizeHandle);
+
   const uniqueEntries = document.getElementById("uniqueEntries").checked;
 
   const totalRequested = winnerCount + substituteCount;
+
   const giveawayName = document.getElementById("giveawayName").value.trim();
-  if (giveawayName) {
-    appendAudit(`Giveaway "${giveawayName}" started.`);
-  }
+  if (giveawayName) appendAudit(`Giveaway "${giveawayName}" started.`);
+
   appendAudit(
-    `Rule check: ${requiredTags} tag(s), ${followAccounts.length || 0} follow requirement(s).`
+    `Rule check: minimum ${requiredTags} tag(s), must follow ${followAccounts.length || 0} account(s).`
   );
 
   setRuleList([
@@ -208,18 +292,22 @@ pickButton.addEventListener("click", () => {
       : "No follow requirements"
   ]);
 
+  // Eligibility filter
   const eligible = loadedComments.filter((comment) => {
-    const hasTags = comment.tags.length >= requiredTags;
+    const hasTags = (comment.tags || []).length >= requiredTags;
+
+    // If Excel doesn't have follows column, follows list will be []
+    // In that case, follow check will fail if user entered followAccounts.
     const followsAll = followAccounts.every((account) =>
-      comment.follows.includes(account)
+      (comment.follows || []).includes(account)
     );
+
     return hasTags && followsAll;
   });
 
+  // Unique-by-user if toggled
   const uniqueEligible = uniqueEntries
-    ? Array.from(
-        new Map(eligible.map((comment) => [comment.user, comment])).values()
-      )
+    ? Array.from(new Map(eligible.map((c) => [c.user, c])).values())
     : eligible;
 
   updateStats(
@@ -231,12 +319,16 @@ pickButton.addEventListener("click", () => {
   if (uniqueEligible.length === 0) {
     setStatus("No eligible comments found", false);
     appendAudit("No eligible comments met the rule set.");
+    if (followAccounts.length) {
+      appendAudit("Note: If your Excel doesn't include 'follows', follow checks will fail.");
+      appendAudit("Either add a follows column OR remove follow requirements for demo mode.");
+    }
     return;
   }
 
   if (totalRequested > uniqueEligible.length) {
     setStatus("Not enough eligible comments for all winner slots", false);
-    appendAudit("Requested slots exceed eligible comments. Adjust winner counts.");
+    appendAudit("Requested slots exceed eligible comments. Adjust winner/substitute counts.");
     return;
   }
 
@@ -245,9 +337,7 @@ pickButton.addEventListener("click", () => {
 
   let index = 0;
   progressBar.style.width = "0%";
-  if (animationTimer) {
-    clearInterval(animationTimer);
-  }
+  if (animationTimer) clearInterval(animationTimer);
 
   animationTimer = setInterval(() => {
     renderCommentCard(uniqueEligible[index % uniqueEligible.length]);
@@ -261,6 +351,7 @@ pickButton.addEventListener("click", () => {
   setTimeout(() => {
     clearInterval(animationTimer);
     progressBar.style.width = "100%";
+
     const shuffled = [...uniqueEligible].sort(() => 0.5 - Math.random());
     const winners = shuffled.slice(0, winnerCount);
     const subs = shuffled.slice(winnerCount, winnerCount + substituteCount);
@@ -277,17 +368,16 @@ pickButton.addEventListener("click", () => {
       subList.appendChild(item);
     });
 
-    if (winners[0]) {
-      renderCommentCard(winners[0]);
-    }
+    if (winners[0]) renderCommentCard(winners[0]);
 
     setStatus("Winners selected", false);
-    appendAudit(
-      `Selected ${winners.length} winner(s) and ${subs.length} substitute(s).`
-    );
-  }, 2600);
+    appendAudit(`Selected ${winners.length} winner(s) and ${subs.length} substitute(s).`);
+  }, 5000);
 });
 
+/** ---------------------------
+ * Init
+ * --------------------------*/
 setSteps("connect");
 setButtonState();
 updateStats(0, 0, 0);
