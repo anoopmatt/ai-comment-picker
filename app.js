@@ -20,6 +20,51 @@ const stepConnect = document.getElementById("stepConnect");
 const stepLoad = document.getElementById("stepLoad");
 const stepPick = document.getElementById("stepPick");
 
+const sampleComments = [
+  {
+    user: "@lara.creates",
+    comment: "Obsessed! @friend1 @friend2",
+    tags: ["@friend1", "@friend2"],
+    follows: ["@brand1", "@partner"]
+  },
+  {
+    user: "@travelers.joy",
+    comment: "Count me in @buddy @pal @mate",
+    tags: ["@buddy", "@pal", "@mate"],
+    follows: ["@brand1"]
+  },
+  {
+    user: "@coffee.love",
+    comment: "Love this giveaway @friend1",
+    tags: ["@friend1"],
+    follows: ["@brand1", "@partner"]
+  },
+  {
+    user: "@designbysam",
+    comment: "Pick me! @a @b @c",
+    tags: ["@a", "@b", "@c"],
+    follows: ["@brand1", "@partner", "@brand2"]
+  },
+  {
+    user: "@flora.sun",
+    comment: "So pretty @friend1 @friend2",
+    tags: ["@friend1", "@friend2"],
+    follows: ["@brand2", "@partner"]
+  },
+  {
+    user: "@miles.alex",
+    comment: "Joining in @bud @pal",
+    tags: ["@bud", "@pal"],
+    follows: ["@brand1", "@brand2"]
+  },
+  {
+    user: "@the.artclub",
+    comment: "Here for it! @friend1 @friend2 @friend3",
+    tags: ["@friend1", "@friend2", "@friend3"],
+    follows: ["@brand1", "@brand2", "@partner"]
+  }
+];
+
 let connected = false;
 let loadedComments = [];
 let animationTimer = null;
@@ -89,8 +134,12 @@ const setButtonState = () => {
 };
 
 connectButton.addEventListener("click", () => {
-  setStatus("Opening Instagram OAuth...", true);
-  window.location.href = "/auth/instagram";
+  connected = true;
+  connectionStatus.textContent = "Connected as @giveaway.host";
+  connectionStatus.style.color = "var(--success)";
+  setStatus("Ready to load comments", false);
+  setSteps("load");
+  setButtonState();
 });
 
 loadButton.addEventListener("click", () => {
@@ -105,29 +154,14 @@ loadButton.addEventListener("click", () => {
   progressBar.style.width = "0%";
   setSteps("load");
 
-  const postUrl = document.getElementById("postUrl").value.trim();
-  const mediaId = document.getElementById("mediaId").value.trim();
-
-  fetch(`/api/comments?postUrl=${encodeURIComponent(postUrl)}&mediaId=${encodeURIComponent(mediaId)}`)
-    .then((response) => {
-      if (!response.ok) {
-        throw new Error("Failed to fetch comments");
-      }
-      return response.json();
-    })
-    .then((data) => {
-      loadedComments = data.comments;
-      updateStats(loadedComments.length, 0, 0);
-      commentStream.innerHTML = "<p class=\"placeholder\">Comments loaded. Ready to pick winners.</p>";
-      setStatus("Comments loaded", false);
-      setButtonState();
-      appendAudit(`Loaded ${loadedComments.length} comments from the post.`);
-    })
-    .catch(() => {
-      setStatus("Unable to load comments. Check Instagram connection.", false);
-      commentStream.innerHTML =
-        "<p class=\"placeholder\">Connection failed. Use a valid token and Media ID.</p>";
-    });
+  setTimeout(() => {
+    loadedComments = [...sampleComments];
+    updateStats(loadedComments.length, 0, 0);
+    commentStream.innerHTML = "<p class=\"placeholder\">Comments loaded. Ready to pick winners.</p>";
+    setStatus("Comments loaded", false);
+    setButtonState();
+    appendAudit(`Loaded ${loadedComments.length} comments from the post.`);
+  }, 900);
 });
 
 pickButton.addEventListener("click", () => {
@@ -257,19 +291,3 @@ pickButton.addEventListener("click", () => {
 setSteps("connect");
 setButtonState();
 updateStats(0, 0, 0);
-
-fetch("/api/auth/status")
-  .then((response) => response.json())
-  .then((data) => {
-    if (data.connected) {
-      connected = true;
-      connectionStatus.textContent = `Connected as ${data.username}`;
-      connectionStatus.style.color = "var(--success)";
-      setStatus("Ready to load comments", false);
-      setSteps("load");
-      setButtonState();
-    }
-  })
-  .catch(() => {
-    setStatus("Connect Instagram to load comments", false);
-  });

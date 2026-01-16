@@ -31,7 +31,7 @@
               <span>1</span>
               <div>
                 <strong>Connect</strong>
-                <p>Secure OAuth handshake via Graph API</p>
+                <p>Secure OAuth handshake (simulated)</p>
               </div>
             </div>
             <div class="step" id="stepLoad">
@@ -66,14 +66,6 @@
                 id="postUrl"
                 placeholder="https://instagram.com/p/..."
                 required
-              />
-            </label>
-            <label>
-              Media ID (for Graph API)
-              <input
-                type="text"
-                id="mediaId"
-                placeholder="17895695668004550"
               />
             </label>
             <label>
@@ -121,10 +113,6 @@
             <button class="secondary" id="loadComments">Load comments</button>
             <button class="primary" id="pickWinners">Pick winners</button>
           </div>
-          <p class="helper">
-            Connect uses the Instagram Graph API for Business accounts. Provide
-            the Media ID or ensure the backend can resolve the Post URL.
-          </p>
         </section>
 
         <section class="panel results-panel">
@@ -206,8 +194,8 @@
 
     <footer>
       <p>
-        Instagram connection powered by the Graph API with authenticated
-        comment retrieval.
+        This demo simulates Instagram connectivity and comment selection for
+        giveaway planning.
       </p>
     </footer>
 

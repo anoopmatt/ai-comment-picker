@@ -181,12 +181,6 @@ textarea {
   flex-wrap: wrap;
 }
 
-.helper {
-  margin: 16px 0 0;
-  color: var(--muted);
-  font-size: 0.9rem;
-}
-
 button {
   border: none;
   border-radius: 999px;
