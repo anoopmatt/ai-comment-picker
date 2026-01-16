@@ -1,3 +1,4 @@
+<!-- index.html -->
 <!DOCTYPE html>
 <html lang="en">
   <head>
@@ -23,22 +24,24 @@
             a fair winner selection from all comments.
           </p>
         </div>
+
         <div class="hero-card">
           <button class="primary" id="connectButton">Connect Instagram</button>
           <p class="status" id="connectionStatus">Not connected</p>
+
           <div class="steps">
             <div class="step active" id="stepConnect">
               <span>1</span>
               <div>
                 <strong>Connect</strong>
-                <p>Secure OAuth handshake (simulated)</p>
+                <p>Secure OAuth handshake</p>
               </div>
             </div>
             <div class="step" id="stepLoad">
               <span>2</span>
               <div>
                 <strong>Load</strong>
-                <p>Pulls posts &amp; comments instantly</p>
+                <p>Upload Excel &amp; load instantly</p>
               </div>
             </div>
             <div class="step" id="stepPick">
@@ -58,48 +61,62 @@
             <h2>Giveaway Configuration</h2>
             <p>Customize how winners and substitutes are selected.</p>
           </div>
+
           <form class="config-grid" id="configForm">
             <label>
               Post URL
               <input
                 type="url"
                 id="postUrl"
-                placeholder="https://instagram.com/p/..."
+                placeholder="https://www.instagram.com/p/DTFotkSjdkU/"
                 required
               />
             </label>
+
             <label>
               Giveaway name
-              <input
-                type="text"
-                id="giveawayName"
-                placeholder="Spring launch raffle"
-              />
+              <input type="text" id="giveawayName" placeholder="Airex Giveaway" />
             </label>
+
             <label>
               Winners
-              <input type="number" id="winnerCount" value="2" min="1" />
+              <input type="number" id="winnerCount" value="3" min="1" />
             </label>
+
             <label>
               Substitute Winners
-              <input type="number" id="substituteCount" value="2" min="0" />
+              <input type="number" id="substituteCount" value="3" min="0" />
             </label>
+
             <label>
               Required tags in comment
-              <input type="number" id="tagCount" value="2" min="0" />
+              <input type="number" id="tagCount" value="3" min="0" />
             </label>
+
             <label class="toggle">
               <span>Allow one entry per user</span>
               <input type="checkbox" id="uniqueEntries" checked />
             </label>
+
             <label class="full">
               Must follow accounts
               <input
                 type="text"
                 id="followAccounts"
-                placeholder="@brand1, @brand2, @partner"
+                placeholder="@drishya_raj, @airex.worldwide"
               />
             </label>
+
+            <!-- NEW: Excel Upload -->
+            <label class="full">
+              Upload comments (Excel .xlsx)
+              <input type="file" id="excelUpload" accept=".xlsx,.xls" />
+              <small class="hint">
+                Columns supported: user, comment, tags, follows (tags/follows are comma-separated).
+                If tags is missing, we auto-detect @mentions from comment.
+              </small>
+            </label>
+
             <label class="full">
               Optional note
               <textarea
@@ -109,6 +126,7 @@
               ></textarea>
             </label>
           </form>
+
           <div class="actions">
             <button class="secondary" id="loadComments">Load comments</button>
             <button class="primary" id="pickWinners">Pick winners</button>
@@ -118,8 +136,9 @@
         <section class="panel results-panel">
           <div class="panel-header">
             <h2>Live Comment Raffle</h2>
-            <p>Watch the animation cycle through every comment.</p>
+            <p>Watch the animation cycle through every eligible comment.</p>
           </div>
+
           <div class="raffle">
             <div class="raffle-status">
               <div class="spinner" id="spinner"></div>
@@ -128,9 +147,11 @@
                 <p class="status" id="scanStatus">Waiting for comments...</p>
               </div>
             </div>
+
             <div class="progress">
               <div class="progress-bar" id="progressBar"></div>
             </div>
+
             <div class="stats-grid">
               <div>
                 <p class="stat-label">Total comments</p>
@@ -145,13 +166,16 @@
                 <p class="stat-value" id="filteredCountInline">0</p>
               </div>
             </div>
+
             <div class="comment-stream" id="commentStream">
               <p class="placeholder">Connect and load comments to begin.</p>
             </div>
+
             <div class="audit-log">
               <h3>Eligibility log</h3>
               <ul id="auditLog"></ul>
             </div>
+
             <div class="winners">
               <div>
                 <h3>Winners</h3>
@@ -193,12 +217,11 @@
     </div>
 
     <footer>
-      <p>
-        This demo simulates Instagram connectivity and comment selection for
-        giveaway planning.
-      </p>
+      <p></p>
     </footer>
 
+    <!-- SheetJS for Excel parsing -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
     <script src="app.js"></script>
   </body>
 </html>
