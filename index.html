@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>InstaGiveaway Comment Picker</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div class="app">
+      <header class="hero">
+        <div>
+          <p class="eyebrow">Instagram Giveaway Toolkit</p>
+          <h1>InstaGiveaway Comment Picker</h1>
+          <p class="lead">
+            Connect your Instagram account, configure giveaway rules, and animate
+            a fair winner selection from all comments.
+          </p>
+        </div>
+        <div class="hero-card">
+          <button class="primary" id="connectButton">Connect Instagram</button>
+          <p class="status" id="connectionStatus">Not connected</p>
+          <div class="steps">
+            <div class="step active" id="stepConnect">
+              <span>1</span>
+              <div>
+                <strong>Connect</strong>
+                <p>Secure OAuth handshake via Graph API</p>
+              </div>
+            </div>
+            <div class="step" id="stepLoad">
+              <span>2</span>
+              <div>
+                <strong>Load</strong>
+                <p>Pulls posts &amp; comments instantly</p>
+              </div>
+            </div>
+            <div class="step" id="stepPick">
+              <span>3</span>
+              <div>
+                <strong>Pick</strong>
+                <p>Transparent fairness logs</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main>
+        <section class="panel">
+          <div class="panel-header">
+            <h2>Giveaway Configuration</h2>
+            <p>Customize how winners and substitutes are selected.</p>
+          </div>
+          <form class="config-grid" id="configForm">
+            <label>
+              Post URL
+              <input
+                type="url"
+                id="postUrl"
+                placeholder="https://instagram.com/p/..."
+                required
+              />
+            </label>
+            <label>
+              Media ID (for Graph API)
+              <input
+                type="text"
+                id="mediaId"
+                placeholder="17895695668004550"
+              />
+            </label>
+            <label>
+              Giveaway name
+              <input
+                type="text"
+                id="giveawayName"
+                placeholder="Spring launch raffle"
+              />
+            </label>
+            <label>
+              Winners
+              <input type="number" id="winnerCount" value="2" min="1" />
+            </label>
+            <label>
+              Substitute Winners
+              <input type="number" id="substituteCount" value="2" min="0" />
+            </label>
+            <label>
+              Required tags in comment
+              <input type="number" id="tagCount" value="2" min="0" />
+            </label>
+            <label class="toggle">
+              <span>Allow one entry per user</span>
+              <input type="checkbox" id="uniqueEntries" checked />
+            </label>
+            <label class="full">
+              Must follow accounts
+              <input
+                type="text"
+                id="followAccounts"
+                placeholder="@brand1, @brand2, @partner"
+              />
+            </label>
+            <label class="full">
+              Optional note
+              <textarea
+                id="note"
+                rows="3"
+                placeholder="Add extra rules or notes for the giveaway."
+              ></textarea>
+            </label>
+          </form>
+          <div class="actions">
+            <button class="secondary" id="loadComments">Load comments</button>
+            <button class="primary" id="pickWinners">Pick winners</button>
+          </div>
+          <p class="helper">
+            Connect uses the Instagram Graph API for Business accounts. Provide
+            the Media ID or ensure the backend can resolve the Post URL.
+          </p>
+        </section>
+
+        <section class="panel results-panel">
+          <div class="panel-header">
+            <h2>Live Comment Raffle</h2>
+            <p>Watch the animation cycle through every comment.</p>
+          </div>
+          <div class="raffle">
+            <div class="raffle-status">
+              <div class="spinner" id="spinner"></div>
+              <div>
+                <p class="status-title">Comment scan</p>
+                <p class="status" id="scanStatus">Waiting for comments...</p>
+              </div>
+            </div>
+            <div class="progress">
+              <div class="progress-bar" id="progressBar"></div>
+            </div>
+            <div class="stats-grid">
+              <div>
+                <p class="stat-label">Total comments</p>
+                <p class="stat-value" id="commentCountInline">0</p>
+              </div>
+              <div>
+                <p class="stat-label">Eligible comments</p>
+                <p class="stat-value" id="eligibleCountInline">0</p>
+              </div>
+              <div>
+                <p class="stat-label">Filtered out</p>
+                <p class="stat-value" id="filteredCountInline">0</p>
+              </div>
+            </div>
+            <div class="comment-stream" id="commentStream">
+              <p class="placeholder">Connect and load comments to begin.</p>
+            </div>
+            <div class="audit-log">
+              <h3>Eligibility log</h3>
+              <ul id="auditLog"></ul>
+            </div>
+            <div class="winners">
+              <div>
+                <h3>Winners</h3>
+                <ol id="winnerList"></ol>
+              </div>
+              <div>
+                <h3>Substitutes</h3>
+                <ol id="subList"></ol>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <section class="panel fairness">
+        <div class="panel-header">
+          <h2>Fairness &amp; Rules Check</h2>
+          <p>Transparency details on how each comment was filtered.</p>
+        </div>
+        <div class="fairness-grid">
+          <div>
+            <h4>Total comments scanned</h4>
+            <p id="commentCount">0</p>
+          </div>
+          <div>
+            <h4>Eligible comments</h4>
+            <p id="eligibleCount">0</p>
+          </div>
+          <div>
+            <h4>Filtered out</h4>
+            <p id="filteredCount">0</p>
+          </div>
+          <div>
+            <h4>Rules applied</h4>
+            <ul id="rulesList"></ul>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <footer>
+      <p>
+        Instagram connection powered by the Graph API with authenticated
+        comment retrieval.
+      </p>
+    </footer>
+
+    <script src="app.js"></script>
+  </body>
+</html>
